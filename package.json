@@ -6,7 +6,8 @@
     "dev": "next dev --webpack",
     "build": "next build --webpack",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "build:wasm": "PATH=\"$HOME/.cargo/bin:$PATH\" wasm-pack build wasm --target web --out-dir ../pkg && mkdir -p public/pkg && cp ./pkg/*.wasm ./public/pkg/"
   },
   "dependencies": {
     "react": "19.2.0",

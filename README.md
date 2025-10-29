@@ -2,7 +2,15 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Getting Started
 
-First, run the development server:
+**Important:** Before running the development server, you need to build the WebAssembly module:
+
+```bash
+pnpm run build:wasm
+```
+
+This compiles the Rust code in the `wasm/` directory and generates the necessary JavaScript bindings in the `pkg/` directory.
+
+Then, run the development server:
 
 ```bash
 npm run dev
@@ -34,3 +42,10 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## WebAssembly Workflow
+
+- The Rust crate in `wasm/` exposes the `two_sum` helper that the Next.js app imports at runtime.
+- `pnpm run build:wasm` rebuilds the module using the Rust toolchain from `rustup`, generates the JS glue in `pkg/`, and copies the compiled `.wasm` into `public/pkg/`.
+- Run the build script whenever you change files under `wasm/` so the frontend sees the latest WebAssembly artifacts.
+- During local development, run the build script once before `pnpm dev`; the Next.js page will load the wasm bundle dynamically and render the demo result.
