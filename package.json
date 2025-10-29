@@ -7,7 +7,8 @@
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
-    "build:wasm": "PATH=\"$HOME/.cargo/bin:$PATH\" wasm-pack build wasm --target web --out-dir ../pkg && mkdir -p public/pkg && cp ./pkg/*.wasm ./public/pkg/"
+    "build:wasm": "PATH=\"$HOME/.cargo/bin:$PATH\" wasm-pack build wasm --target web --out-dir ../pkg && mkdir -p public/pkg && cp ./pkg/*.wasm ./public/pkg/",
+    "test:wasm": "PATH=\"$HOME/.cargo/bin:$PATH\" wasm-pack test --node wasm"
   },
   "dependencies": {
     "react": "19.2.0",

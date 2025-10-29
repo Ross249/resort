@@ -47,5 +47,6 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 - The Rust crate in `wasm/` exposes the `two_sum` helper that the Next.js app imports at runtime.
 - `pnpm run build:wasm` rebuilds the module using the Rust toolchain from `rustup`, generates the JS glue in `pkg/`, and copies the compiled `.wasm` into `public/pkg/`.
+- `pnpm run test:wasm` runs the Rust unit tests through `wasm-pack test --node` so the code is exercised inside a Wasm runtime.
 - Run the build script whenever you change files under `wasm/` so the frontend sees the latest WebAssembly artifacts.
 - During local development, run the build script once before `pnpm dev`; the Next.js page will load the wasm bundle dynamically and render the demo result.
