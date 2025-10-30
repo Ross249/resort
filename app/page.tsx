@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import {
   ReactFlow,
   Background,
@@ -14,7 +14,10 @@ import {
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 
-import { nodes as initialNodes, edges as initialEdges } from "@/config/flow";
+import {
+  nodes as initialNodes,
+  edgesLikeTree as initialEdges,
+} from "@/config/flow";
 import { runHierarchicalLayout } from "@/lib/layout";
 import DebugPane from "./components/debug-pane";
 
@@ -24,8 +27,11 @@ function FlowCanvas() {
   const nodesRef = useRef(nodes);
   const edgesRef = useRef(edges);
 
-  nodesRef.current = nodes;
-  edgesRef.current = edges;
+  // Update refs in useEffect to avoid updating during render
+  useEffect(() => {
+    nodesRef.current = nodes;
+    edgesRef.current = edges;
+  }, [nodes, edges]);
 
   const onConnect = useCallback(
     (params: Connection) => setEdges((eds) => addEdge(params, eds)),

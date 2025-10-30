@@ -138,3 +138,69 @@ export const edges: Edge[] = Array.from({ length: NODE_COUNT - 1 }, (_, i) => ({
   type: "smoothstep",
   animated: true,
 }));
+
+export const edgesLikeTree: Edge[] = [
+  {
+    id: "edge-1",
+    source: "node-1",
+    target: "node-2",
+    type: "smoothstep",
+    animated: true,
+  },
+  {
+    id: "edge-2",
+    source: "node-1",
+    target: "node-3",
+    type: "smoothstep",
+    animated: true,
+  },
+  {
+    id: "edge-3",
+    source: "node-2",
+    target: "node-4",
+    type: "smoothstep",
+    animated: true,
+  },
+  {
+    id: "edge-4",
+    source: "node-2",
+    target: "node-5",
+    type: "smoothstep",
+    animated: true,
+  },
+  {
+    id: "edge-5",
+    source: "node-3",
+    target: "node-6",
+    type: "smoothstep",
+    animated: true,
+  },
+  {
+    id: "edge-6",
+    source: "node-4",
+    target: "node-7",
+    type: "smoothstep",
+    animated: true,
+  },
+  {
+    id: "edge-7",
+    source: "node-4",
+    target: "node-8",
+    type: "smoothstep",
+    animated: true,
+  },
+  {
+    id: "edge-8",
+    source: "node-5",
+    target: "node-9",
+    type: "smoothstep",
+    animated: true,
+  },
+  {
+    id: "edge-9",
+    source: "node-6",
+    target: "node-10",
+    type: "smoothstep",
+    animated: true,
+  },
+];
