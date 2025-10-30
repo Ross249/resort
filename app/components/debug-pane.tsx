@@ -2,9 +2,12 @@
 import { useEffect, useRef } from "react";
 import { Pane } from "tweakpane";
 
-const DebugPane = () => {
+type DebugPaneProps = {
+  onSort: () => Promise<void> | void;
+};
+
+function DebugPane({ onSort }: DebugPaneProps) {
   const paneContainerRef = useRef<HTMLDivElement>(null);
-  const paneRef = useRef<Pane | null>(null);
   useEffect(() => {
     if (!paneContainerRef.current) return;
 
@@ -13,24 +16,24 @@ const DebugPane = () => {
       title: "Controls",
     });
 
-    // Add "sort it" button
     pane
       .addButton({
         title: "sort it",
       })
-      .on("click", () => {
-        // Placeholder handler
-        console.log("Sort it clicked!");
+      .on("click", async () => {
+        try {
+          await onSort();
+        } catch (error) {
+          console.error("Failed to sort graph", error);
+        }
       });
-
-    paneRef.current = pane;
 
     // Cleanup on unmount
     return () => {
       pane.dispose();
     };
-  }, []);
+  }, [onSort]);
   return <div ref={paneContainerRef} className="absolute top-4 right-4 z-10" />;
-};
+}
 
 export default DebugPane;

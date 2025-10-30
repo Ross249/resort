@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useRef } from "react";
 import {
   ReactFlow,
   Background,
@@ -15,21 +15,38 @@ import {
 import "@xyflow/react/dist/style.css";
 
 import { nodes as initialNodes, edges as initialEdges } from "@/config/flow";
+import { runHierarchicalLayout } from "@/lib/layout";
 import DebugPane from "./components/debug-pane";
 
 function FlowCanvas() {
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
+  const nodesRef = useRef(nodes);
+  const edgesRef = useRef(edges);
+
+  nodesRef.current = nodes;
+  edgesRef.current = edges;
 
   const onConnect = useCallback(
     (params: Connection) => setEdges((eds) => addEdge(params, eds)),
     [setEdges]
   );
 
-  // Initialize Tweakpane
+  const handleSort = useCallback(async () => {
+    try {
+      const result = await runHierarchicalLayout({
+        nodes: nodesRef.current,
+        edges: edgesRef.current,
+      });
+      setNodes(result.nodes);
+    } catch (error) {
+      console.error("Failed to run hierarchical layout", error);
+    }
+  }, [setNodes]);
+
   return (
     <div className="w-full h-screen relative">
-      <DebugPane />
+      <DebugPane onSort={handleSort} />
       <ReactFlow
         nodes={nodes}
         edges={edges}
