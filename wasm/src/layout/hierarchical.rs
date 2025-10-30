@@ -96,8 +96,8 @@ pub fn hierarchical_layout(
 
     struct LayerLayout {
         nodes: Vec<String>,
-        max_width: f32,
-        total_height_with_spacing: f32,
+        max_height: f32,
+        total_width_with_spacing: f32,
     }
 
     let vertical_gap = config.vertical_spacing.max(0.0);
@@ -105,69 +105,80 @@ pub fn hierarchical_layout(
 
     let mut layer_data: Vec<LayerLayout> = Vec::new();
     for (_layer_index, node_ids) in layers.into_iter() {
-        let mut max_width = 0.0_f32;
-        let mut total_height = 0.0_f32;
+        let mut max_height = 0.0_f32;
+        let mut total_width = 0.0_f32;
 
         for node_id in &node_ids {
             if let Some(node) = node_lookup.get(node_id) {
                 let width = config.width_for(node);
                 let height = config.height_for(node);
-                max_width = max_width.max(width);
-                total_height += height;
+                max_height = max_height.max(height);
+                total_width += width;
             }
         }
 
         let node_count = node_ids.len();
-        let total_height_with_spacing = if node_count > 1 {
-            total_height + vertical_gap * (node_count as f32 - 1.0)
+        let total_width_with_spacing = if node_count > 1 {
+            total_width + horizontal_gap * (node_count as f32 - 1.0)
         } else {
-            total_height
+            total_width
         };
 
         layer_data.push(LayerLayout {
             nodes: node_ids,
-            max_width,
-            total_height_with_spacing,
+            max_height,
+            total_width_with_spacing,
         });
     }
 
-    let mut total_layout_width = 0.0_f32;
+    let mut total_layout_height = 0.0_f32;
     for (idx, layer) in layer_data.iter().enumerate() {
-        total_layout_width += layer.max_width;
+        let layer_height = layer.max_height.max(config.default_node_height);
+        total_layout_height += layer_height;
         if idx > 0 {
-            total_layout_width += horizontal_gap;
+            total_layout_height += vertical_gap;
         }
     }
 
-    let mut x_cursor = ((config.canvas_width - total_layout_width).max(0.0)) / 2.0;
+    let mut y_cursor = ((config.canvas_height - total_layout_height).max(0.0)) / 2.0;
     let mut positioned_nodes: Vec<PositionedNode> = Vec::new();
+    let layer_count = layer_data.len();
 
-    for layer in layer_data {
-        let layer_width = layer.max_width.max(config.default_node_width);
-        let total_height_with_spacing = layer.total_height_with_spacing.max(0.0);
-        let mut y_cursor = ((config.canvas_height - total_height_with_spacing).max(0.0)) / 2.0;
+    for (layer_index, layer) in layer_data.into_iter().enumerate() {
+        let layer_height = layer.max_height.max(config.default_node_height);
+        let layer_width = if layer.total_width_with_spacing > 0.0 {
+            layer.total_width_with_spacing
+        } else {
+            config.default_node_width * layer.nodes.len() as f32
+                + horizontal_gap * (layer.nodes.len().saturating_sub(1) as f32)
+        };
+
+        let mut x_cursor = ((config.canvas_width - layer_width).max(0.0)) / 2.0;
 
         for (index, node_id) in layer.nodes.iter().enumerate() {
             if let Some(node) = node_lookup.get(node_id) {
                 let width = config.width_for(node);
                 let height = config.height_for(node);
 
-                let centered_x = x_cursor + (layer_width - width) / 2.0;
+                let centered_y = y_cursor + (layer_height - height) / 2.0;
                 positioned_nodes.push(PositionedNode {
                     id: node.id.clone(),
-                    x: centered_x,
-                    y: y_cursor,
+                    x: x_cursor,
+                    y: centered_y,
                     width,
                     height,
                 });
 
                 if index + 1 < layer.nodes.len() {
-                    y_cursor += height + vertical_gap;
+                    x_cursor += width + horizontal_gap;
                 }
             }
         }
 
-        x_cursor += layer_width + horizontal_gap;
+        y_cursor += layer_height;
+        if layer_index + 1 < layer_count {
+            y_cursor += vertical_gap;
+        }
     }
 
     LayoutResult {
@@ -178,7 +189,6 @@ pub fn hierarchical_layout(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::collections::HashMap;
 
     fn base_config() -> LayoutConfig {
         LayoutConfig {
@@ -208,7 +218,7 @@ mod tests {
     }
 
     #[test]
-    fn linear_flow_positions_increase_horizontally() {
+    fn linear_flow_positions_increase_vertically() {
         let nodes = vec![make_node("n1"), make_node("n2"), make_node("n3")];
         let edges = vec![make_edge("n1", "n2"), make_edge("n2", "n3")];
 
@@ -217,18 +227,17 @@ mod tests {
         assert_eq!(result.nodes.len(), 3);
         let ids: Vec<_> = result.nodes.iter().map(|n| n.id.as_str()).collect();
         assert_eq!(ids, vec!["n1", "n2", "n3"]);
+        let y_positions: Vec<f32> = result.nodes.iter().map(|n| n.y).collect();
+        assert!(y_positions[0] < y_positions[1] && y_positions[1] < y_positions[2]);
 
         let x_positions: Vec<f32> = result.nodes.iter().map(|n| n.x).collect();
-        assert!(x_positions[0] < x_positions[1] && x_positions[1] < x_positions[2]);
-
-        let y_positions: Vec<f32> = result.nodes.iter().map(|n| n.y).collect();
         let epsilon = 1e-3;
-        assert!((y_positions[0] - y_positions[1]).abs() < epsilon);
-        assert!((y_positions[1] - y_positions[2]).abs() < epsilon);
+        assert!((x_positions[0] - x_positions[1]).abs() < epsilon);
+        assert!((x_positions[1] - x_positions[2]).abs() < epsilon);
     }
 
     #[test]
-    fn branching_flow_shares_layer_and_applies_vertical_spacing() {
+    fn branching_flow_shares_layer_and_applies_horizontal_spacing() {
         let nodes = vec![
             make_node("start"),
             make_node("choice-a"),
@@ -245,50 +254,35 @@ mod tests {
         let result = hierarchical_layout(&nodes, &edges, &base_config());
         assert_eq!(result.nodes.len(), 4);
 
-        let mut layer_by_id: HashMap<&str, usize> = HashMap::new();
-        for node in &result.nodes {
-            if node.id == "start" {
-                layer_by_id.insert("start", 0);
-            } else if node.id == "end" {
-                layer_by_id.insert("end", 2);
-            } else {
-                layer_by_id.insert(node.id.as_str(), 1);
-            }
-        }
-
-        // Extract x positions to ensure middle layer aligns.
-        let start_x = result
+        let start_y = result
             .nodes
             .iter()
             .find(|n| n.id == "start")
-            .map(|n| n.x)
+            .map(|n| n.y)
             .expect("start node");
-        let end_x = result
+        let end_y = result
             .nodes
             .iter()
             .find(|n| n.id == "end")
-            .map(|n| n.x)
-            .expect("end node");
-        let middle_xs: Vec<f32> = result
-            .nodes
-            .iter()
-            .filter(|n| n.id == "choice-a" || n.id == "choice-b")
-            .map(|n| n.x)
-            .collect();
-
-        assert!(middle_xs.len() == 2);
-        assert!(middle_xs.iter().all(|x| *x > start_x && *x < end_x));
-
-        let mut middle_ys: Vec<f32> = result
-            .nodes
-            .iter()
-            .filter(|n| n.id == "choice-a" || n.id == "choice-b")
             .map(|n| n.y)
+            .expect("end node");
+        let middle_nodes: Vec<&PositionedNode> = result
+            .nodes
+            .iter()
+            .filter(|n| n.id == "choice-a" || n.id == "choice-b")
             .collect();
-        middle_ys.sort_by(|a, b| a.partial_cmp(b).unwrap());
 
-        let expected_gap = 80.0 + base_config().vertical_spacing;
-        let actual_gap = (middle_ys[1] - middle_ys[0]).abs();
+        assert_eq!(middle_nodes.len(), 2);
+
+        let middle_ys: Vec<f32> = middle_nodes.iter().map(|n| n.y).collect();
+        let epsilon = 1e-3;
+        assert!(middle_ys.iter().all(|y| *y > start_y && *y < end_y));
+        assert!((middle_ys[0] - middle_ys[1]).abs() < epsilon);
+
+        let mut middle_xs: Vec<f32> = middle_nodes.iter().map(|n| n.x).collect();
+        middle_xs.sort_by(|a, b| a.partial_cmp(b).unwrap());
+        let expected_gap = 180.0 + base_config().horizontal_spacing;
+        let actual_gap = (middle_xs[1] - middle_xs[0]).abs();
         assert!(
             (actual_gap - expected_gap).abs() < 1.0,
             "expected roughly {} gap, got {}",
