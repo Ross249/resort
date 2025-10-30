@@ -50,7 +50,11 @@ const DebugPane: FC<DebugPaneProps> = ({ onSort, edges, setEdges }) => {
 
     const edgeSettings = edgeSettingsRef.current;
 
-    const edgeTypeBinding = pane
+    const edgesFolder = pane.addFolder({
+      title: "Edges",
+    });
+
+    const edgeTypeBinding = edgesFolder
       .addBinding(edgeSettings, "edgeType", {
         label: "Edge Type",
         options: EDGE_TYPE_OPTIONS,
@@ -65,7 +69,7 @@ const DebugPane: FC<DebugPaneProps> = ({ onSort, edges, setEdges }) => {
         );
       });
 
-    const animatedBinding = pane
+    const animatedBinding = edgesFolder
       .addBinding(edgeSettings, "animated", {
         label: "Animated",
       })
@@ -79,9 +83,13 @@ const DebugPane: FC<DebugPaneProps> = ({ onSort, edges, setEdges }) => {
         );
       });
 
-    pane
+    const layoutFolder = pane.addFolder({
+      title: "Layout",
+    });
+
+    layoutFolder
       .addButton({
-        title: "sort it",
+        title: "Apply sort",
       })
       .on("click", async () => {
         try {
