@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, type ComponentProps } from "react";
 import {
   ReactFlow,
   Background,
@@ -16,7 +16,7 @@ import "@xyflow/react/dist/style.css";
 
 import {
   nodes as initialNodes,
-  edgesLikeTree as initialEdges,
+  edgesLikeHierarchical as initialEdges,
 } from "@/config/flow";
 import { runHierarchicalLayout } from "@/lib/layout";
 import DebugPane from "./components/debug-pane";
@@ -52,7 +52,13 @@ function FlowCanvas() {
 
   return (
     <div className="w-full h-screen relative">
-      <DebugPane onSort={handleSort} />
+      <DebugPane
+        {...({
+          onSort: handleSort,
+          edges,
+          setEdges,
+        } satisfies ComponentProps<typeof DebugPane>)}
+      />
       <ReactFlow
         nodes={nodes}
         edges={edges}
