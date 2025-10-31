@@ -39,14 +39,30 @@ Custom node components that smoothly transition to new positions when layouts ar
 
 Edges smoothly reposition themselves following node movements, maintaining visual continuity during layout changes.
 
-### Hierarchical Layout
+### Hierarchical Layout vs Tree Layout
 
-A Rust-implemented topological sort algorithm that:
+Resort implements a **hierarchical layout** algorithm, which is distinct from a tree layout:
 
-- Assigns nodes to hierarchical layers based on dependencies
-- Centers layers within the canvas for optimal visibility
-- Handles disconnected components gracefully
-- Distributes nodes within layers with configurable spacing
+#### Hierarchical Layout (Current Implementation)
+
+- **Designed for directed graphs** with a main flow direction (top-to-bottom or left-to-right)
+- **Handles complex structures**: Supports nodes with multiple parents, cross-layer connections, and cycles
+- **Use cases**: Workflows, BPMN diagrams, supply chains, data pipelines, network flows
+- **Features**:
+  - Assigns nodes to layers based on edge dependencies (topological sorting)
+  - Minimizes edge crossings between layers
+  - Centers the entire graph within the canvas
+  - Handles disconnected components gracefully
+  - Supports configurable spacing between layers and nodes
+
+#### Tree Layout (Alternative)
+
+- **Designed for tree structures only**: Each node has exactly one parent (except root)
+- **No cycles or cross-edges**: Pure hierarchical parent-child relationships
+- **Use cases**: Organization charts, file systems, family trees, taxonomies
+- **Constraints**: Cannot handle graphs with multiple parents or back-edges
+
+**Reference**: See [yFiles Hierarchical Layout](https://www.yfiles.com/the-yfiles-sdk/features/automatic-layouts/hierarchical-layout) for industry-standard hierarchical layout concepts.
 
 ### Interactive Controls
 
@@ -166,19 +182,32 @@ The Next.js dev server (`npm run dev`) provides hot module reloading for TypeScr
 
 ### Layout Algorithm Details
 
-The hierarchical layout algorithm (`wasm/src/layout/hierarchical.rs`) performs:
+The hierarchical layout algorithm (`wasm/src/layout/hierarchical.rs`) implements the core principles of hierarchical graph drawing:
 
-1. **Topological Sort**: Orders nodes based on edge dependencies
-2. **Layer Assignment**: Places nodes in horizontal layers by depth
-3. **Layer Balancing**: Centers the entire graph vertically within canvas
-4. **Horizontal Distribution**: Spaces nodes within each layer
+#### Algorithm Steps
 
-Configuration options in `config/flow.ts`:
+1. **Layer Assignment (Layering)**: Uses topological sorting to assign nodes to layers based on edge dependencies, establishing the main flow direction
+2. **Node Sequencing**: Orders nodes within each layer to minimize edge crossings
+3. **Coordinate Assignment**: Calculates actual positions for nodes and determines edge routing
+4. **Centering**: Balances the entire graph within the canvas for optimal visibility
+
+#### Key Characteristics
+
+- **Directed Graph Support**: Handles any directed graph, not just trees
+- **Flow Direction**: Currently implements top-to-bottom layout (can be extended to left-to-right)
+- **Edge Crossing Minimization**: Reduces visual complexity by ordering nodes intelligently
+- **Disconnected Component Handling**: Manages graphs with multiple roots or isolated subgraphs
+
+#### Configuration Options
+
+Available in `config/flow.ts`:
 
 - `canvasWidth` / `canvasHeight`: Target canvas dimensions
 - `horizontalSpacing`: Gap between nodes in the same layer
 - `verticalSpacing`: Gap between layers
 - `defaultNodeWidth` / `defaultNodeHeight`: Fallback dimensions
+
+**Based on**: Industry-standard hierarchical layout algorithms as described in [yFiles documentation](https://www.yfiles.com/the-yfiles-sdk/features/automatic-layouts/hierarchical-layout).
 
 ## Scripts
 

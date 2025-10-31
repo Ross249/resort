@@ -23,6 +23,7 @@ import "@xyflow/react/dist/style.css";
 import {
   nodes as initialNodes,
   edgesLikeHierarchical as initialEdges,
+  type LayoutType,
 } from "@/config/flow";
 import { runHierarchicalLayout } from "@/lib/layout";
 import AnimatedNode from "./components/animated-node";
@@ -52,17 +53,41 @@ function FlowCanvas() {
     [setEdges]
   );
 
-  const handleSort = useCallback(async () => {
-    try {
-      const result = await runHierarchicalLayout({
-        nodes: nodesRef.current,
-        edges: edgesRef.current,
-      });
-      setNodes(result.nodes);
-    } catch (error) {
-      console.error("Failed to run hierarchical layout", error);
-    }
-  }, [setNodes]);
+  const handleSort = useCallback(
+    async (layoutType: LayoutType) => {
+      try {
+        // TODO: Implement other layout algorithms (organic, circular, orthogonal)
+        // Currently only hierarchical layout is implemented in WASM
+        switch (layoutType) {
+          case "hierarchical":
+            const result = await runHierarchicalLayout({
+              nodes: nodesRef.current,
+              edges: edgesRef.current,
+            });
+            setNodes(result.nodes);
+            break;
+          case "organic":
+          case "circular":
+          case "orthogonal":
+            // Fallback to hierarchical for now
+            console.warn(
+              `Layout type "${layoutType}" not yet implemented. Using hierarchical layout.`
+            );
+            const fallbackResult = await runHierarchicalLayout({
+              nodes: nodesRef.current,
+              edges: edgesRef.current,
+            });
+            setNodes(fallbackResult.nodes);
+            break;
+          default:
+            console.error(`Unknown layout type: ${layoutType}`);
+        }
+      } catch (error) {
+        console.error("Failed to run layout", error);
+      }
+    },
+    [setNodes]
+  );
 
   return (
     <div className="w-full h-screen relative">

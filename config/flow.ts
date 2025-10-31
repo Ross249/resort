@@ -10,13 +10,7 @@ export const EDGE_TYPES = [
 
 export type EdgeType = (typeof EDGE_TYPES)[number];
 
-export type LayoutType =
-  | "hierarchical"
-  | "tree"
-  | "organic"
-  | "circular"
-  | "radial"
-  | "orthogonal";
+export type LayoutType = "hierarchical" | "organic" | "circular" | "orthogonal";
 
 export interface LayoutOption {
   id: LayoutType;
@@ -60,14 +54,6 @@ export const LAYOUT_OPTIONS: LayoutOption[] = [
       "https://www.yworks.com/pages/interactive-showcase-of-graph-layouts#layout-algorithms",
   },
   {
-    id: "tree",
-    label: "Tree",
-    description:
-      "Classical rooted tree layout with ordered children per level.",
-    reference:
-      "https://www.yworks.com/pages/interactive-showcase-of-graph-layouts#layout-algorithms",
-  },
-  {
     id: "organic",
     label: "Organic",
     description:
@@ -80,14 +66,6 @@ export const LAYOUT_OPTIONS: LayoutOption[] = [
     label: "Circular",
     description:
       "Places related groups on circles to highlight cyclical structures.",
-    reference:
-      "https://www.yworks.com/pages/interactive-showcase-of-graph-layouts#layout-algorithms",
-  },
-  {
-    id: "radial",
-    label: "Radial",
-    description:
-      "Concentric circles radiating from a root layer for radial depth.",
     reference:
       "https://www.yworks.com/pages/interactive-showcase-of-graph-layouts#layout-algorithms",
   },
@@ -148,7 +126,13 @@ export const edges: Edge[] = Array.from({ length: NODE_COUNT - 1 }, (_, i) => ({
   animated: true,
 }));
 
+// Hierarchical graph structure:
+// Layer 0: node-1 (root)
+// Layer 1: node-2, node-3
+// Layer 2: node-4, node-5, node-6
+// Layer 3: node-7, node-8, node-9, node-10
 export const edgesLikeHierarchical: Edge[] = [
+  // Root to first layer
   {
     id: "edge-1",
     source: "node-1",
@@ -161,6 +145,7 @@ export const edgesLikeHierarchical: Edge[] = [
     target: "node-3",
     animated: true,
   },
+  // First layer to second layer
   {
     id: "edge-3",
     source: "node-2",
@@ -179,6 +164,7 @@ export const edgesLikeHierarchical: Edge[] = [
     target: "node-6",
     animated: true,
   },
+  // Second layer to third layer
   {
     id: "edge-6",
     source: "node-4",
@@ -201,18 +187,6 @@ export const edgesLikeHierarchical: Edge[] = [
     id: "edge-9",
     source: "node-6",
     target: "node-10",
-    animated: true,
-  },
-  {
-    id: "edge-10",
-    source: "node-1",
-    target: "node-10",
-    animated: true,
-  },
-  {
-    id: "edge-11",
-    source: "node-3",
-    target: "node-9",
     animated: true,
   },
 ];

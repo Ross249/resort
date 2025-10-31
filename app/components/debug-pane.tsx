@@ -9,10 +9,15 @@ import {
 import type { Edge } from "@xyflow/react";
 import { Pane } from "tweakpane";
 
-import { EDGE_TYPES, type EdgeType } from "@/config/flow";
+import {
+  EDGE_TYPES,
+  type EdgeType,
+  LAYOUT_OPTIONS,
+  type LayoutType,
+} from "@/config/flow";
 
 type DebugPaneProps = {
-  onSort: () => Promise<void> | void;
+  onSort: (layoutType: LayoutType) => Promise<void> | void;
   edges: Edge[];
   setEdges: Dispatch<SetStateAction<Edge[]>>;
 };
@@ -25,9 +30,19 @@ const EDGE_TYPE_OPTIONS: Record<EdgeType, EdgeType> = EDGE_TYPES.reduce(
   {} as Record<EdgeType, EdgeType>
 );
 
+const LAYOUT_TYPE_OPTIONS: Record<LayoutType, LayoutType> =
+  LAYOUT_OPTIONS.reduce((acc, layout) => {
+    acc[layout.id] = layout.id;
+    return acc;
+  }, {} as Record<LayoutType, LayoutType>);
+
 type EdgeSettings = {
   edgeType: EdgeType;
   animated: boolean;
+};
+
+type LayoutSettings = {
+  layoutType: LayoutType;
 };
 
 const DebugPane: FC<DebugPaneProps> = ({ onSort, edges, setEdges }) => {
@@ -36,6 +51,9 @@ const DebugPane: FC<DebugPaneProps> = ({ onSort, edges, setEdges }) => {
   const edgeSettingsRef = useRef<EdgeSettings>({
     edgeType: EDGE_TYPES[0],
     animated: false,
+  });
+  const layoutSettingsRef = useRef<LayoutSettings>({
+    layoutType: LAYOUT_OPTIONS[0].id,
   });
 
   useEffect(() => {
@@ -87,15 +105,26 @@ const DebugPane: FC<DebugPaneProps> = ({ onSort, edges, setEdges }) => {
       title: "Layout",
     });
 
+    const layoutSettings = layoutSettingsRef.current;
+
+    const layoutTypeBinding = layoutFolder.addBinding(
+      layoutSettings,
+      "layoutType",
+      {
+        label: "Algorithm",
+        options: LAYOUT_TYPE_OPTIONS,
+      }
+    );
+
     layoutFolder
       .addButton({
-        title: "Apply sort",
+        title: "Apply Layout",
       })
       .on("click", async () => {
         try {
-          await onSort();
+          await onSort(layoutSettings.layoutType);
         } catch (error) {
-          console.error("Failed to sort graph", error);
+          console.error("Failed to apply layout", error);
         }
       });
 
@@ -103,6 +132,7 @@ const DebugPane: FC<DebugPaneProps> = ({ onSort, edges, setEdges }) => {
     return () => {
       edgeTypeBinding.dispose();
       animatedBinding.dispose();
+      layoutTypeBinding.dispose();
       pane.dispose();
       paneRef.current = null;
     };
