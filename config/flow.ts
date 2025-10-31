@@ -129,7 +129,7 @@ const random = new SeededRandom(42);
 
 export const nodes: Node[] = Array.from({ length: NODE_COUNT }, (_, i) => ({
   id: `node-${i + 1}`,
-  type: "default",
+  type: "animated",
   data: { label: `Process ${i + 1}` },
   position: {
     x: random.next() * (CANVAS_WIDTH - NODE_WIDTH),

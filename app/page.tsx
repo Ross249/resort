@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, type ComponentProps } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  type ComponentProps,
+} from "react";
 import {
   ReactFlow,
   Background,
@@ -19,6 +25,7 @@ import {
   edgesLikeHierarchical as initialEdges,
 } from "@/config/flow";
 import { runHierarchicalLayout } from "@/lib/layout";
+import AnimatedNode from "./components/animated-node";
 import DebugPane from "./components/debug-pane";
 
 function FlowCanvas() {
@@ -26,6 +33,13 @@ function FlowCanvas() {
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
   const nodesRef = useRef(nodes);
   const edgesRef = useRef(edges);
+
+  const nodeTypes = useMemo(
+    () => ({
+      animated: AnimatedNode,
+    }),
+    []
+  );
 
   // Update refs in useEffect to avoid updating during render
   useEffect(() => {
@@ -65,6 +79,7 @@ function FlowCanvas() {
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
         onConnect={onConnect}
+        nodeTypes={nodeTypes}
         fitView
         attributionPosition="bottom-left"
       >
