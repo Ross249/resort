@@ -1,6 +1,6 @@
 use wasm_bindgen::prelude::*;
 
-use crate::layout::{hierarchical_layout, GraphEdge, GraphNode, LayoutConfig, LayoutResult};
+use crate::layout::{hierarchical_layout, organic_layout, GraphEdge, GraphNode, LayoutConfig, LayoutResult};
 use serde_wasm_bindgen::{from_value, to_value};
 
 pub mod layout;
@@ -26,5 +26,23 @@ pub fn compute_hierarchical_layout(
         from_value(config).map_err(|err| to_js_error("Invalid layout config", err))?;
 
     let layout: LayoutResult = hierarchical_layout(&nodes, &edges, &config);
+    to_value(&layout).map_err(|err| to_js_error("Unable to serialise layout result", err))
+}
+
+/// Compute an organic (force-directed) layout for graphs with natural clustering.
+#[wasm_bindgen]
+pub fn compute_organic_layout(
+    nodes: JsValue,
+    edges: JsValue,
+    config: JsValue,
+) -> Result<JsValue, JsValue> {
+    let nodes: Vec<GraphNode> =
+        from_value(nodes).map_err(|err| to_js_error("Invalid nodes payload", err))?;
+    let edges: Vec<GraphEdge> =
+        from_value(edges).map_err(|err| to_js_error("Invalid edges payload", err))?;
+    let config: LayoutConfig =
+        from_value(config).map_err(|err| to_js_error("Invalid layout config", err))?;
+
+    let layout: LayoutResult = organic_layout(&nodes, &edges, &config);
     to_value(&layout).map_err(|err| to_js_error("Unable to serialise layout result", err))
 }

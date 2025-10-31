@@ -190,3 +190,117 @@ export const edgesLikeHierarchical: Edge[] = [
     animated: true,
   },
 ];
+
+// Organic graph structure:
+// - Cluster A (nodes 1-4): dense internal connections
+// - Cluster B (nodes 5-7): triangular cluster
+// - Cluster C (nodes 8-10): ring cluster
+// - Bridges between clusters for natural force-directed spacing
+export const edgesLikeOrganic: Edge[] = [
+  // Cluster A
+  {
+    id: "organic-edge-1",
+    source: "node-1",
+    target: "node-2",
+    animated: true,
+  },
+  {
+    id: "organic-edge-2",
+    source: "node-2",
+    target: "node-3",
+    animated: true,
+  },
+  {
+    id: "organic-edge-3",
+    source: "node-3",
+    target: "node-4",
+    animated: true,
+  },
+  {
+    id: "organic-edge-4",
+    source: "node-4",
+    target: "node-1",
+    animated: true,
+  },
+  {
+    id: "organic-edge-5",
+    source: "node-1",
+    target: "node-3",
+    animated: true,
+  },
+  // Cluster B
+  {
+    id: "organic-edge-6",
+    source: "node-5",
+    target: "node-6",
+    animated: true,
+  },
+  {
+    id: "organic-edge-7",
+    source: "node-6",
+    target: "node-7",
+    animated: true,
+  },
+  {
+    id: "organic-edge-8",
+    source: "node-7",
+    target: "node-5",
+    animated: true,
+  },
+  // Cluster C
+  {
+    id: "organic-edge-9",
+    source: "node-8",
+    target: "node-9",
+    animated: true,
+  },
+  {
+    id: "organic-edge-10",
+    source: "node-9",
+    target: "node-10",
+    animated: true,
+  },
+  {
+    id: "organic-edge-11",
+    source: "node-10",
+    target: "node-8",
+    animated: true,
+  },
+  // Bridges
+  {
+    id: "organic-edge-12",
+    source: "node-3",
+    target: "node-5",
+    animated: true,
+  },
+  {
+    id: "organic-edge-13",
+    source: "node-4",
+    target: "node-8",
+    animated: true,
+  },
+  {
+    id: "organic-edge-14",
+    source: "node-7",
+    target: "node-9",
+    animated: true,
+  },
+];
+
+function cloneEdges(list: Edge[]): Edge[] {
+  return list.map((edge) => ({ ...edge }));
+}
+
+export function getEdgesForLayout(layoutType: LayoutType): Edge[] {
+  switch (layoutType) {
+    case "hierarchical":
+      return cloneEdges(edgesLikeHierarchical);
+    case "organic":
+      return cloneEdges(edgesLikeOrganic);
+    case "circular":
+    case "orthogonal":
+      return cloneEdges(edges);
+    default:
+      return cloneEdges(edges);
+  }
+}

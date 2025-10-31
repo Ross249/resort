@@ -22,14 +22,15 @@ import "@xyflow/react/dist/style.css";
 
 import {
   nodes as initialNodes,
-  edgesLikeHierarchical as initialEdges,
+  getEdgesForLayout,
   type LayoutType,
 } from "@/config/flow";
-import { runHierarchicalLayout } from "@/lib/layout";
+import { runHierarchicalLayout, runOrganicLayout } from "@/lib/layout";
 import AnimatedNode from "./components/animated-node";
 import DebugPane from "./components/debug-pane";
 
 function FlowCanvas() {
+  const initialEdges = useMemo(() => getEdgesForLayout("hierarchical"), []);
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
   const nodesRef = useRef(nodes);
@@ -56,37 +57,43 @@ function FlowCanvas() {
   const handleSort = useCallback(
     async (layoutType: LayoutType) => {
       try {
-        // TODO: Implement other layout algorithms (organic, circular, orthogonal)
-        // Currently only hierarchical layout is implemented in WASM
-        switch (layoutType) {
-          case "hierarchical":
-            const result = await runHierarchicalLayout({
-              nodes: nodesRef.current,
-              edges: edgesRef.current,
-            });
-            setNodes(result.nodes);
-            break;
-          case "organic":
-          case "circular":
-          case "orthogonal":
-            // Fallback to hierarchical for now
-            console.warn(
-              `Layout type "${layoutType}" not yet implemented. Using hierarchical layout.`
-            );
-            const fallbackResult = await runHierarchicalLayout({
-              nodes: nodesRef.current,
-              edges: edgesRef.current,
-            });
-            setNodes(fallbackResult.nodes);
-            break;
-          default:
-            console.error(`Unknown layout type: ${layoutType}`);
-        }
+        const nextEdges = getEdgesForLayout(layoutType);
+        setEdges(nextEdges);
+        edgesRef.current = nextEdges;
+
+        const layoutResult = await (async () => {
+          switch (layoutType) {
+            case "hierarchical":
+              return runHierarchicalLayout({
+                nodes: nodesRef.current,
+                edges: nextEdges,
+              });
+            case "organic":
+              return runOrganicLayout({
+                nodes: nodesRef.current,
+                edges: nextEdges,
+              });
+            case "circular":
+            case "orthogonal":
+              console.warn(
+                `Layout type "${layoutType}" not yet implemented. Using hierarchical layout.`
+              );
+              return runHierarchicalLayout({
+                nodes: nodesRef.current,
+                edges: nextEdges,
+              });
+            default:
+              throw new Error(`Unknown layout type: ${layoutType}`);
+          }
+        })();
+
+        nodesRef.current = layoutResult.nodes;
+        setNodes(layoutResult.nodes);
       } catch (error) {
         console.error("Failed to run layout", error);
       }
     },
-    [setNodes]
+    [setEdges, setNodes]
   );
 
   return (

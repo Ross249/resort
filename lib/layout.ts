@@ -149,3 +149,26 @@ export async function runHierarchicalLayout({
     nodes: applyLayoutToNodes(nodes, layoutResult),
   };
 }
+
+export async function runOrganicLayout({
+  nodes,
+  edges,
+  config = HIERARCHICAL_LAYOUT_CONFIG,
+}: {
+  nodes: Node[];
+  edges: Edge[];
+  config?: LayoutConfigPayload;
+}): Promise<{ nodes: Node[] }> {
+  const wasm = await getWasmModule();
+  const nodePayload = nodes.map((node) => toGraphNodePayload(node, config));
+  const edgePayload = edges.map(toGraphEdgePayload);
+  const layoutResult = (await wasm.compute_organic_layout(
+    nodePayload,
+    edgePayload,
+    config
+  )) as unknown as LayoutResultPayload;
+
+  return {
+    nodes: applyLayoutToNodes(nodes, layoutResult),
+  };
+}
