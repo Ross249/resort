@@ -17,6 +17,7 @@ import {
   addEdge,
   Connection,
   ReactFlowProvider,
+  type Edge,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 
@@ -57,7 +58,53 @@ function FlowCanvas() {
   const handleSort = useCallback(
     async (layoutType: LayoutType) => {
       try {
-        const nextEdges = getEdgesForLayout(layoutType);
+        const {
+          edgeType: currentEdgeType,
+          dataEdgeType,
+          animated: currentAnimated,
+        } = ((): {
+          edgeType: string | undefined;
+          dataEdgeType: string | undefined;
+          animated: boolean;
+        } => {
+          const firstEdge = edgesRef.current[0];
+          if (!firstEdge) {
+            return {
+              edgeType: undefined,
+              dataEdgeType: undefined,
+              animated: false,
+            };
+          }
+
+          const edgeType =
+            typeof firstEdge.type === "string" ? firstEdge.type : undefined;
+          const dataEdgeType =
+            typeof firstEdge.data?.edgeType === "string"
+              ? (firstEdge.data.edgeType as string)
+              : undefined;
+
+          return {
+            edgeType,
+            dataEdgeType,
+            animated: Boolean(firstEdge.animated),
+          };
+        })();
+
+        const nextEdges = getEdgesForLayout(layoutType).map((edge) => {
+          const fallbackType =
+            typeof edge.type === "string" ? edge.type : "default";
+          const resolvedType = currentEdgeType ?? dataEdgeType ?? fallbackType;
+
+          return {
+            ...edge,
+            type: resolvedType,
+            data: {
+              ...(edge.data ?? {}),
+              edgeType: resolvedType,
+            },
+            animated: currentAnimated,
+          } as Edge;
+        });
         setEdges(nextEdges);
         edgesRef.current = nextEdges;
 
