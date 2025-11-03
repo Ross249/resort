@@ -26,7 +26,11 @@ import {
   getEdgesForLayout,
   type LayoutType,
 } from "@/config/flow";
-import { runHierarchicalLayout, runOrganicLayout } from "@/lib/layout";
+import {
+  runHierarchicalLayout,
+  runOrganicLayout,
+  runCircularLayout,
+} from "@/lib/layout";
 import AnimatedNode from "./components/animated-node";
 import DebugPane from "./components/debug-pane";
 
@@ -121,6 +125,10 @@ function FlowCanvas() {
                 edges: nextEdges,
               });
             case "circular":
+              return runCircularLayout({
+                nodes: nodesRef.current,
+                edges: nextEdges,
+              });
             case "orthogonal":
               console.warn(
                 `Layout type "${layoutType}" not yet implemented. Using hierarchical layout.`

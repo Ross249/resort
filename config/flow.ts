@@ -287,6 +287,112 @@ export const edgesLikeOrganic: Edge[] = [
   },
 ];
 
+// Circular graph structure with concentric rings:
+// - Inner ring (nodes 1-3): fully connected triangle
+// - Outer ring (nodes 4-10): heptagon with alternating bridges to inner ring
+// - Additional spokes to highlight radial symmetry
+export const edgesLikeCircular: Edge[] = [
+  // Inner ring triangle
+  {
+    id: "circular-edge-1",
+    source: "node-1",
+    target: "node-2",
+    animated: true,
+  },
+  {
+    id: "circular-edge-2",
+    source: "node-2",
+    target: "node-3",
+    animated: true,
+  },
+  {
+    id: "circular-edge-3",
+    source: "node-3",
+    target: "node-1",
+    animated: true,
+  },
+  // Outer ring heptagon
+  {
+    id: "circular-edge-4",
+    source: "node-4",
+    target: "node-5",
+    animated: true,
+  },
+  {
+    id: "circular-edge-5",
+    source: "node-5",
+    target: "node-6",
+    animated: true,
+  },
+  {
+    id: "circular-edge-6",
+    source: "node-6",
+    target: "node-7",
+    animated: true,
+  },
+  {
+    id: "circular-edge-7",
+    source: "node-7",
+    target: "node-8",
+    animated: true,
+  },
+  {
+    id: "circular-edge-8",
+    source: "node-8",
+    target: "node-9",
+    animated: true,
+  },
+  {
+    id: "circular-edge-9",
+    source: "node-9",
+    target: "node-10",
+    animated: true,
+  },
+  {
+    id: "circular-edge-10",
+    source: "node-10",
+    target: "node-4",
+    animated: true,
+  },
+  // Inner-to-outer spokes
+  {
+    id: "circular-edge-11",
+    source: "node-1",
+    target: "node-4",
+    animated: true,
+  },
+  {
+    id: "circular-edge-12",
+    source: "node-1",
+    target: "node-7",
+    animated: true,
+  },
+  {
+    id: "circular-edge-13",
+    source: "node-2",
+    target: "node-6",
+    animated: true,
+  },
+  {
+    id: "circular-edge-14",
+    source: "node-2",
+    target: "node-9",
+    animated: true,
+  },
+  {
+    id: "circular-edge-15",
+    source: "node-3",
+    target: "node-5",
+    animated: true,
+  },
+  {
+    id: "circular-edge-16",
+    source: "node-3",
+    target: "node-8",
+    animated: true,
+  },
+];
+
 function cloneEdges(list: Edge[]): Edge[] {
   return list.map((edge) => ({ ...edge }));
 }
@@ -298,6 +404,7 @@ export function getEdgesForLayout(layoutType: LayoutType): Edge[] {
     case "organic":
       return cloneEdges(edgesLikeOrganic);
     case "circular":
+      return cloneEdges(edgesLikeCircular);
     case "orthogonal":
       return cloneEdges(edges);
     default:
