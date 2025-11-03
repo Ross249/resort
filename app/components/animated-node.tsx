@@ -2,6 +2,7 @@
 
 import { Handle, Position, type Node, type NodeProps } from "@xyflow/react";
 import { motion } from "motion/react";
+import type { CSSProperties } from "react";
 
 type AnimatedNodeData = {
   label?: string;
@@ -9,13 +10,17 @@ type AnimatedNodeData = {
 
 type AnimatedFlowNode = Node<AnimatedNodeData, "animated">;
 
+type AnimatedNodeProps = NodeProps<AnimatedFlowNode> & {
+  style?: CSSProperties;
+};
+
 const AnimatedNode = ({
   id,
   data,
   selected,
   dragging,
   style,
-}: NodeProps<AnimatedFlowNode>) => {
+}: AnimatedNodeProps) => {
   const baseClassName =
     "flex h-full w-full flex-col items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-900 shadow-sm transition-shadow";
 
