@@ -1,15 +1,19 @@
 # Resort
 
-A high-performance graph visualization and layout tool built with Next.js and Rust/WebAssembly. Resort combines the flexibility of React Flow with the computational power of Rust to deliver smooth, animated graph layouts with multiple edge types and real-time controls.
+A high-performance graph visualization and layout tool built with Next.js and Rust/WebAssembly. Resort combines the flexibility of React Flow with the computational power of Rust to deliver smooth, animated graph layouts with multiple layout algorithms, edge types, and real-time controls.
 
 ## Overview
 
 Resort is a modern web application that visualizes directed graphs and applies sophisticated layout algorithms to organize nodes and edges. It features:
 
 - **Smooth Animations**: Nodes and edges transition smoothly (300ms) when layouts are applied
-- **High-Performance Layouts**: Rust-powered hierarchical layout algorithm compiled to WebAssembly
+- **High-Performance Layouts**: Four Rust-powered layout algorithms compiled to WebAssembly
+  - **Hierarchical**: Layered layout emphasizing flow direction (source → sink)
+  - **Organic**: Force-directed layout yielding natural clusters and symmetry
+  - **Circular**: Concentric ring placement highlighting cyclical structures
+  - **Orthogonal**: Grid-based compact layout with right-angle routing
 - **Multiple Edge Types**: Support for 5 different edge rendering styles (default, straight, step, smoothstep, simplebezier)
-- **Interactive Controls**: Real-time adjustment of edge types and animations via Tweakpane UI
+- **Interactive Controls**: Real-time adjustment of layouts, edge types, and animations via Tweakpane UI
 - **Custom Components**: Animated node and edge components built with Framer Motion
 
 ## Tech Stack
@@ -23,54 +27,41 @@ Resort is a modern web application that visualizes directed graphs and applies s
 - **[Tailwind CSS](https://tailwindcss.com/)** - Utility-first CSS framework
 - **TypeScript** - Type-safe JavaScript
 
-### Backend
+### Computational Library
 
 - **[Rust](https://www.rust-lang.org/)** - Systems programming language
 - **[wasm-pack](https://rustwasm.github.io/wasm-pack/)** - Rust to WebAssembly compiler
 - **[wasm-bindgen](https://rustwasm.github.io/wasm-bindgen/)** - JavaScript/WebAssembly interop
 
-## Features
+## Layout Algorithms
 
-### Animated Nodes
+Four distinct algorithms optimized for different graph structures:
 
-Custom node components that smoothly transition to new positions when layouts are applied. Built with Framer Motion for fluid animations.
+### Hierarchical
 
-### Animated Edges
+Layered layout emphasizing flow direction (source → sink). Uses topological sorting to assign nodes to layers, minimizes edge crossings, and handles complex structures with multiple parents.
 
-Edges smoothly reposition themselves following node movements, maintaining visual continuity during layout changes.
+**Best for**: Workflows, data pipelines, supply chains, network flows
 
-### Hierarchical Layout vs Tree Layout
+### Organic
 
-Resort implements a **hierarchical layout** algorithm, which is distinct from a tree layout:
+Force-directed layout using simulated physical forces. Connected nodes attract, disconnected nodes repel, revealing natural clustering patterns and symmetry.
 
-#### Hierarchical Layout (Current Implementation)
+**Best for**: Social networks, knowledge graphs, biological networks
 
-- **Designed for directed graphs** with a main flow direction (top-to-bottom or left-to-right)
-- **Handles complex structures**: Supports nodes with multiple parents, cross-layer connections, and cycles
-- **Use cases**: Workflows, BPMN diagrams, supply chains, data pipelines, network flows
-- **Features**:
-  - Assigns nodes to layers based on edge dependencies (topological sorting)
-  - Minimizes edge crossings between layers
-  - Centers the entire graph within the canvas
-  - Handles disconnected components gracefully
-  - Supports configurable spacing between layers and nodes
+### Circular
 
-#### Tree Layout (Alternative)
+Arranges connected components on concentric circles with even angular distribution. Highlights cyclical structures and maintains symmetry.
 
-- **Designed for tree structures only**: Each node has exactly one parent (except root)
-- **No cycles or cross-edges**: Pure hierarchical parent-child relationships
-- **Use cases**: Organization charts, file systems, family trees, taxonomies
-- **Constraints**: Cannot handle graphs with multiple parents or back-edges
+**Best for**: State machines, cyclic dependencies, periodic processes
 
-**Reference**: See [yFiles Hierarchical Layout](https://www.yfiles.com/the-yfiles-sdk/features/automatic-layouts/hierarchical-layout) for industry-standard hierarchical layout concepts.
+### Orthogonal
 
-### Interactive Controls
+Grid-based placement ordered by connectivity. Produces compact, structured layouts with minimal area.
 
-Debug pane with real-time controls for:
+**Best for**: Circuit diagrams, organizational charts, database schemas
 
-- **Edge Type**: Switch between default (bezier), straight, step, smoothstep, and simplebezier
-- **Animated**: Toggle edge animation markers on/off
-- **Apply Sort**: Trigger hierarchical layout recalculation
+_Reference: [yWorks Graph Layout](https://www.yworks.com/pages/interactive-showcase-of-graph-layouts#layout-algorithms)_
 
 ## Getting Started
 
@@ -82,43 +73,20 @@ Debug pane with real-time controls for:
 
 ### Installation
 
-1. **Clone the repository**
+```bash
+# Clone and install
+git clone <repository-url>
+cd resort
+npm install
 
-   ```bash
-   git clone <repository-url>
-   cd resort
-   ```
+# Build WASM module (required before first run)
+npm run build:wasm
 
-2. **Install dependencies**
+# Start development server
+npm run dev
+```
 
-   ```bash
-   npm install
-   # or
-   pnpm install
-   # or
-   yarn install
-   ```
-
-3. **Build the WebAssembly module** (Required before first run)
-
-   ```bash
-   npm run build:wasm
-   # or
-   pnpm run build:wasm
-   ```
-
-   This compiles the Rust code in `wasm/` and generates JavaScript bindings in `pkg/`.
-
-4. **Run the development server**
-
-   ```bash
-   npm run dev
-   # or
-   pnpm dev
-   ```
-
-5. **Open your browser**
-   Navigate to [http://localhost:3000](http://localhost:3000)
+Open [http://localhost:3000](http://localhost:3000)
 
 ## Project Structure
 
@@ -139,9 +107,12 @@ resort/
 │   ├── src/
 │   │   ├── layout/
 │   │   │   ├── hierarchical.rs   # Hierarchical layout algorithm
+│   │   │   ├── organic.rs        # Organic (force-directed) layout
+│   │   │   ├── circular.rs       # Circular layout algorithm
+│   │   │   ├── orthogonal.rs     # Orthogonal (grid-based) layout
 │   │   │   ├── types.rs          # Rust data structures
 │   │   │   └── mod.rs            # Layout module exports
-│   │   └── lib.rs                # WASM entry point
+│   │   └── lib.rs                # WASM entry point & bindings
 │   └── Cargo.toml                # Rust dependencies
 ├── pkg/                          # Generated WASM artifacts (git-ignored)
 │   ├── wasm.js                   # JavaScript bindings
@@ -152,124 +123,40 @@ resort/
 └── package.json                  # Node.js dependencies & scripts
 ```
 
-## Development Workflow
+## Development
 
-### Working with Rust/WASM
+**Rust/WASM**: After modifying `wasm/`, rebuild with `npm run build:wasm` (compiles to WebAssembly, generates bindings). Test with `npm run test:wasm`.
 
-When you modify Rust code in `wasm/`:
+**TypeScript/React**: Hot module reloading via `npm run dev` - no rebuild needed.
 
-1. **Rebuild the WASM module**
+### Algorithm Implementation
 
-   ```bash
-   npm run build:wasm
-   ```
+Each algorithm (`wasm/src/layout/*.rs`) includes comprehensive unit tests and follows a consistent pattern:
 
-   This:
+1. Build adjacency graph from edges
+2. Apply algorithm-specific ordering/placement logic
+3. Calculate positions with configured spacing
+4. Center layout within canvas bounds
 
-   - Compiles Rust to WebAssembly using `wasm-pack`
-   - Generates JS bindings in `pkg/`
-   - Copies `.wasm` file to `public/pkg/` for Next.js static serving
-
-2. **Run tests**
-   ```bash
-   npm run test:wasm
-   ```
-   Executes Rust unit tests in a WebAssembly runtime via `wasm-pack test --node`.
-
-### Working with TypeScript/React
-
-The Next.js dev server (`npm run dev`) provides hot module reloading for TypeScript and React changes. No rebuild needed.
-
-### Layout Algorithm Details
-
-The hierarchical layout algorithm (`wasm/src/layout/hierarchical.rs`) implements the core principles of hierarchical graph drawing:
-
-#### Algorithm Steps
-
-1. **Layer Assignment (Layering)**: Uses topological sorting to assign nodes to layers based on edge dependencies, establishing the main flow direction
-2. **Node Sequencing**: Orders nodes within each layer to minimize edge crossings
-3. **Coordinate Assignment**: Calculates actual positions for nodes and determines edge routing
-4. **Centering**: Balances the entire graph within the canvas for optimal visibility
-
-#### Key Characteristics
-
-- **Directed Graph Support**: Handles any directed graph, not just trees
-- **Flow Direction**: Currently implements top-to-bottom layout (can be extended to left-to-right)
-- **Edge Crossing Minimization**: Reduces visual complexity by ordering nodes intelligently
-- **Disconnected Component Handling**: Manages graphs with multiple roots or isolated subgraphs
-
-#### Configuration Options
-
-Available in `config/flow.ts`:
-
-- `canvasWidth` / `canvasHeight`: Target canvas dimensions
-- `horizontalSpacing`: Gap between nodes in the same layer
-- `verticalSpacing`: Gap between layers
-- `defaultNodeWidth` / `defaultNodeHeight`: Fallback dimensions
-
-**Based on**: Industry-standard hierarchical layout algorithms as described in [yFiles documentation](https://www.yfiles.com/the-yfiles-sdk/features/automatic-layouts/hierarchical-layout).
+**Configuration** (`config/flow.ts`): `canvasWidth`, `canvasHeight`, `horizontalSpacing`, `verticalSpacing`, `defaultNodeWidth`, `defaultNodeHeight`
 
 ## Scripts
 
-| Command              | Description                                        |
-| -------------------- | -------------------------------------------------- |
-| `npm run dev`        | Start Next.js development server with hot reload   |
-| `npm run build`      | Build Next.js production bundle                    |
-| `npm run start`      | Serve production build                             |
-| `npm run lint`       | Run ESLint                                         |
-| `npm run build:wasm` | Compile Rust to WebAssembly + generate JS bindings |
-| `npm run test:wasm`  | Run Rust unit tests in WASM runtime                |
-
-## Browser Support
-
-Requires a modern browser with:
-
-- WebAssembly support (all major browsers since 2017)
-- ES2020+ JavaScript features
-- CSS custom properties and transitions
+- `npm run dev` - Start development server
+- `npm run build` - Build production bundle
+- `npm run build:wasm` - Compile Rust to WebAssembly
+- `npm run test:wasm` - Run Rust unit tests
 
 ## Performance
 
-The Rust/WASM layout engine provides:
-
-- **Predictable performance**: O(V + E) complexity for hierarchical layout
-- **No blocking**: Async WASM module loading
-- **Memory efficiency**: Rust's zero-cost abstractions
-
-Graph with 10 nodes and 11 edges typically computes in < 1ms.
+**Complexity**: Hierarchical/Circular/Orthogonal: O(V + E), Organic: O(V² × I)  
+**Typical**: 10-node graph computes in < 5ms  
+**Features**: Async loading, zero-cost abstractions, no UI blocking
 
 ## Customization
 
-### Adding New Layout Algorithms
+**New Layouts**: Implement in `wasm/src/layout/<name>.rs`, export in `mod.rs` and `lib.rs`, rebuild WASM, add wrapper in `lib/layout.ts`, update UI controls.
 
-1. Implement algorithm in `wasm/src/layout/<algorithm>.rs`
-2. Export function in `wasm/src/lib.rs` via `#[wasm_bindgen]`
-3. Add TypeScript interface in `lib/layout.ts`
-4. Call from `app/page.tsx`
+**Animations**: Adjust duration/easing in `app/components/animated-node.tsx` (Framer Motion).
 
-### Customizing Animations
-
-Animation duration and easing can be adjusted in:
-
-- **Nodes**: `app/components/animated-node.tsx` (Framer Motion config)
-- **Edges**: CSS transitions in edge component (if implemented)
-
-### Modifying Graph Data
-
-Edit `config/flow.ts` to change:
-
-- Initial node positions and data
-- Edge connections and types
-- Canvas dimensions and spacing
-
-## Learn More
-
-- [React Flow Documentation](https://reactflow.dev/learn)
-- [Next.js Documentation](https://nextjs.org/docs)
-- [Rust and WebAssembly](https://rustwasm.github.io/book/)
-- [wasm-pack Documentation](https://rustwasm.github.io/wasm-pack/)
-- [Framer Motion API](https://www.framer.com/motion/)
-
-## License
-
-[Add your license here]
+**Graph Data**: Edit `config/flow.ts` for nodes, edges, canvas dimensions, and layout-specific edge configurations.

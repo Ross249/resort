@@ -393,6 +393,126 @@ export const edgesLikeCircular: Edge[] = [
   },
 ];
 
+// Orthogonal grid/mesh structure:
+// - Top row (nodes 1-3)
+// - Middle row (nodes 4-6)
+// - Bottom row (nodes 7-10)
+// - Horizontal and vertical connections form a grid
+// - Diagonal bridges create circuit-board style mesh
+export const edgesLikeOrthogonal: Edge[] = [
+  // Horizontal rows
+  {
+    id: "orthogonal-edge-1",
+    source: "node-1",
+    target: "node-2",
+    animated: true,
+  },
+  {
+    id: "orthogonal-edge-2",
+    source: "node-2",
+    target: "node-3",
+    animated: true,
+  },
+  {
+    id: "orthogonal-edge-3",
+    source: "node-4",
+    target: "node-5",
+    animated: true,
+  },
+  {
+    id: "orthogonal-edge-4",
+    source: "node-5",
+    target: "node-6",
+    animated: true,
+  },
+  {
+    id: "orthogonal-edge-5",
+    source: "node-7",
+    target: "node-8",
+    animated: true,
+  },
+  {
+    id: "orthogonal-edge-6",
+    source: "node-8",
+    target: "node-9",
+    animated: true,
+  },
+  {
+    id: "orthogonal-edge-7",
+    source: "node-9",
+    target: "node-10",
+    animated: true,
+  },
+  // Vertical columns
+  {
+    id: "orthogonal-edge-8",
+    source: "node-1",
+    target: "node-4",
+    animated: true,
+  },
+  {
+    id: "orthogonal-edge-9",
+    source: "node-2",
+    target: "node-5",
+    animated: true,
+  },
+  {
+    id: "orthogonal-edge-10",
+    source: "node-3",
+    target: "node-6",
+    animated: true,
+  },
+  {
+    id: "orthogonal-edge-11",
+    source: "node-4",
+    target: "node-7",
+    animated: true,
+  },
+  {
+    id: "orthogonal-edge-12",
+    source: "node-5",
+    target: "node-8",
+    animated: true,
+  },
+  {
+    id: "orthogonal-edge-13",
+    source: "node-6",
+    target: "node-9",
+    animated: true,
+  },
+  {
+    id: "orthogonal-edge-14",
+    source: "node-8",
+    target: "node-10",
+    animated: true,
+  },
+  // Diagonal meshes
+  {
+    id: "orthogonal-edge-15",
+    source: "node-2",
+    target: "node-4",
+    animated: true,
+  },
+  {
+    id: "orthogonal-edge-16",
+    source: "node-3",
+    target: "node-5",
+    animated: true,
+  },
+  {
+    id: "orthogonal-edge-17",
+    source: "node-5",
+    target: "node-7",
+    animated: true,
+  },
+  {
+    id: "orthogonal-edge-18",
+    source: "node-6",
+    target: "node-8",
+    animated: true,
+  },
+];
+
 function cloneEdges(list: Edge[]): Edge[] {
   return list.map((edge) => ({ ...edge }));
 }
@@ -406,7 +526,7 @@ export function getEdgesForLayout(layoutType: LayoutType): Edge[] {
     case "circular":
       return cloneEdges(edgesLikeCircular);
     case "orthogonal":
-      return cloneEdges(edges);
+      return cloneEdges(edgesLikeOrthogonal);
     default:
       return cloneEdges(edges);
   }
