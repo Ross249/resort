@@ -1,0 +1,19 @@
+{
+  "name": "wasm",
+  "type": "module",
+  "collaborators": [
+    "Jim Luo <im.si.luo@gmail.com>"
+  ],
+  "version": "0.1.0",
+  "license": "MIT",
+  "files": [
+    "wasm_bg.wasm",
+    "wasm.js",
+    "wasm.d.ts"
+  ],
+  "main": "wasm.js",
+  "types": "wasm.d.ts",
+  "sideEffects": [
+    "./snippets/*"
+  ]
+}
